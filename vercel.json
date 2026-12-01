@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/:path*", "destination": "/api/draw" }
+  ],
+  "functions": { "api/draw.js": { "maxDuration": 30 } }
+}

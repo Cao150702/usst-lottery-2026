@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>后台 · 抽奖记录</title>
+<style>
+body{font-family:-apple-system,"PingFang SC",sans-serif;background:#f7f6f2;color:#222;margin:0;padding:16px}
+h1{font-size:17px;margin:0 0 12px}
+input{font-size:15px;padding:10px;border:1px solid #ddd;border-radius:8px;width:60%}
+button{font-size:15px;padding:10px 16px;border:0;border-radius:8px;background:#8c1c13;color:#fff;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;margin-top:14px}
+th,td{border:1px solid #e6e1d6;padding:6px 8px;text-align:left}
+th{background:#f0ece2}
+tr.win td{background:#fbf3df;font-weight:600}
+.tip{font-size:12px;color:#777;margin-top:10px;line-height:1.7}
+</style></head><body>
+<h1>抽奖记录</h1>
+<input id="tok" placeholder="管理口令"><button onclick="load()">查看</button>
+<div class="tip">领奖时按「姓名」核对这里的记录，不看截图。刷新即最新。</div>
+<div id="out"></div>
+<script>
+let timer = null;
+async function load(){
+  const tok = document.getElementById("tok").value;
+  const r = await fetch(location.origin + "/api/draw?p=list&token=" + encodeURIComponent(tok));
+  const d = await r.json();
+  if(!r.ok){ document.getElementById("out").textContent = d.error || "打不开"; return; }
+  let h = "<table><tr><th>时间</th><th>赛道</th><th>姓名</th><th>结果</th></tr>";
+  d.rows.forEach((x) => {
+    h += '<tr class="' + (x.win ? "win" : "") + '"><td>' + x.at + "</td><td>" + x.track + "</td><td>"
+       + x.name + "</td><td>" + (x.win ? "中奖" + (x.prize ? "·" + x.prize : "") : "未中") + "</td></tr>";
+  });
+  document.getElementById("out").innerHTML = h + "</table>";
+}
+</script></body></html>

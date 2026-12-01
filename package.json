@@ -1,0 +1,7 @@
+{
+  "name": "usst-lottery-online-backend",
+  "private": true,
+  "scripts": {
+    "dev": "node local-dev.mjs"
+  }
+}
