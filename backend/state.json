@@ -1,40 +1,17 @@
 {
-  "note": "百廿上理·光影寻迹 抽奖后台。token 是管理口令，别外传。",
+  "note": "百廿上理·光影寻迹 抽奖记录。draws 里每个 key 是 赛道|姓名。",
   "updated_at": null,
   "verify_code": "GY-120-USST",
+  "staff_pin": "120120",
+  "admins": ["曹天航"],
+  "remote_open": false,
   "tracks": {
-    "t1": {
-      "name": "赛道一",
-      "prize": "读卡器",
-      "need": 1,
-      "names": [
-        "朱虹",
-        "杨雨乐",
-        "马子璇",
-        "张婉佳"
-      ]
-    },
-    "t2": {
-      "name": "赛道二",
-      "prize": "相册",
-      "need": 2,
-      "fixed": true,
-      "names": [
-        "袁艺泉",
-        "肖筱"
-      ]
-    },
-    "t3": {
-      "name": "赛道三",
-      "prize": "读卡器",
-      "need": 1,
-      "names": [
-        "方雨轩",
-        "李宸帆",
-        "杨佳贵",
-        "舒妍妍"
-      ]
-    }
+    "t1": { "name": "赛道一", "prize": "读卡器", "need": 1,
+            "names": ["朱虹", "杨雨乐", "马子璇", "张婉佳"] },
+    "t2": { "name": "赛道二", "prize": "相册", "need": 2, "fixed": true,
+            "names": ["袁艺泉", "肖筱"] },
+    "t3": { "name": "赛道三", "prize": "读卡器", "need": 1,
+            "names": ["方雨轩", "李宸帆", "杨佳贵", "舒妍妍"] }
   },
   "draws": {}
 }

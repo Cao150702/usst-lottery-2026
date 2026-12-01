@@ -13,14 +13,13 @@ header p{font-size:12.5px;opacity:.9;margin-top:6px;line-height:1.6}
 main{max-width:600px;margin:0 auto;padding:16px 14px 60px}
 .card{background:#fff;border:2px solid var(--gold);border-radius:14px;padding:16px;margin-bottom:14px}
 h2{font-size:15px;color:var(--red);margin-bottom:10px}
-select,button{width:100%;font-family:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid #ddd0b8;background:#fffdf8}
+select,input,button{width:100%;font-family:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid #ddd0b8;background:#fffdf8}
 button{background:var(--red);color:#fff;border:none;font-weight:600;letter-spacing:2px;margin-top:10px;cursor:pointer}
 button:disabled{opacity:.65}
 .res{display:none;text-align:center;margin-top:16px}
 .res.show{display:block}
 .res .big{font-size:28px;font-weight:800;letter-spacing:2px;margin:8px 0}
 .res .win{color:var(--red)}.res .lose{color:#8a8378}
-.prize{background:#fbf3df;border:1px solid var(--gold);border-radius:10px;padding:10px;margin-top:8px;font-size:15px}
 .small{font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px}
 .hit{background:#fff7e6;border:1px solid #ecd9a8;border-radius:10px;padding:10px;font-size:13.5px;color:#6b5a34;margin-bottom:12px;line-height:1.7}
 .spin{display:inline-block;min-width:5em;color:var(--muted)}
@@ -28,6 +27,7 @@ button:disabled{opacity:.65}
 .prizebox{margin-top:12px;border:2px solid var(--gold);border-radius:14px;background:#fffaf0;padding:14px 12px}
 .prizebox .label{font-size:12px;letter-spacing:3px;color:var(--muted)}
 .prizebox .name{font-size:36px;font-weight:800;color:var(--red);letter-spacing:4px;margin-top:4px;line-height:1.2}
+#staffbox{display:none}
 </style></head><body>
 <header><h1>百廿上理 · 光影寻迹</h1><p>选自己的名字，现场抽一次</p></header>
 <main>
@@ -37,15 +37,21 @@ button:disabled{opacity:.65}
     <select id="track"></select>
     <select id="who" style="margin-top:10px"></select>
     <div class="hint" id="hint"></div>
+    <input id="pin" placeholder="现场口令（工作人员填）" style="margin-top:10px;display:none">
     <button id="go">抽</button>
     <div class="res" id="res"></div>
   </div>
-  <div class="small">每个赛道名额固定；抽完会显示「本赛道名额已抽完」。</div>
+  <div class="small">
+    工作人员：<a href="javascript:void(0)" id="stafflink">开启后台模式</a>（填一次口令，之后这台设备都能抽）
+  </div>
 </main>
 <script>
 const TRACKS = [{"id": "t1", "name": "赛道一", "need": 1, "fixed": false, "names": ["朱虹", "杨雨乐", "马子璇", "张婉佳"], "prize": "读卡器"}, {"id": "t2", "name": "赛道二", "need": 2, "fixed": true, "names": ["袁艺泉", "肖筱"], "prize": "相册"}, {"id": "t3", "name": "赛道三", "need": 1, "fixed": false, "names": ["方雨轩", "李宸帆", "杨佳贵", "舒妍妍"], "prize": "读卡器"}];
 const $ = (s) => document.querySelector(s);
-const st = $("#track"), sw = $("#who");
+const st = $("#track"), sw = $("#who"), pinEl = $("#pin");
+const KEY = "usst-lottery-pin";
+try { pinEl.value = localStorage.getItem(KEY) || ""; } catch (e) {}
+
 TRACKS.forEach((t) => {
   const o = document.createElement("option");
   o.value = t.id;
@@ -64,7 +70,15 @@ function fillHint() {
   const t = TRACKS.find((x) => x.id === st.value);
   document.getElementById("hint").textContent = "本赛道奖品：" + t.prize + (t.fixed ? "（两人票选入围，都获奖）" : "（" + t.need + " 个名额）");
 }
-st.addEventListener("change", function(){ fillNames(); fillHint(); }); fillNames(); fillHint();
+st.addEventListener("change", function () { fillNames(); fillHint(); });
+fillNames(); fillHint();
+
+document.getElementById("stafflink").onclick = function () {
+  const box = pinEl;
+  const on = box.style.display !== "none";
+  box.style.display = on ? "none" : "block";
+  document.getElementById("stafflink").textContent = on ? "开启后台模式" : "收起";
+};
 
 $("#go").onclick = async () => {
   const btn = $("#go"); btn.disabled = true;
@@ -74,17 +88,21 @@ $("#go").onclick = async () => {
   const timer = setInterval(() => {
     box.innerHTML = '<div class="big spin">' + names[(i++) % names.length] + "</div>";
   }, 90);
+  const pin = (pinEl.value || "").trim();
+  if (pin) { try { localStorage.setItem(KEY, pin); } catch (e) {} }
   try {
     const r = await fetch(location.origin + "/api/draw?p=", {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ track: st.value, name: sw.value }),
+      body: JSON.stringify({ track: st.value, name: sw.value, pin: pin }),
     });
     const d = await r.json();
     await new Promise((ok) => setTimeout(ok, 900));
     clearInterval(timer);
     box.innerHTML = "";
     if (!r.ok || d.error) {
-      box.innerHTML = '<div class="big lose">' + (d.error || "出错了") + "</div>"; return;
+      box.innerHTML = '<div class="big lose">' + (d.error || "出错了") + "</div>";
+      if (String(d.error || "").indexOf("口令") >= 0) pinEl.style.display = "block";
+      return;
     }
     const big = document.createElement("div");
     big.className = "big " + (d.win ? "win" : "lose");
@@ -102,6 +120,12 @@ $("#go").onclick = async () => {
     if (d.repeat) {
       const x = document.createElement("div");
       x.className = "small"; x.textContent = "（这是你第一次抽的结果，不会变）"; box.appendChild(x);
+    }
+    if (d.left && !d.repeat) {
+      const x = document.createElement("div");
+      x.className = "small";
+      x.textContent = d.track + " 还剩 " + d.left.leftPeople + " 人没抽、剩 " + d.left.leftSlots + " 个名额";
+      box.appendChild(x);
     }
   } catch (e) {
     clearInterval(timer);
